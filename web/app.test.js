@@ -216,3 +216,24 @@ test("openNotes sets interactionActive while open and clears it on close", async
   await a.get("notes-dialog").emit("close");
   assert.equal(a.state.interactionActive, false);
 });
+
+test("distant future days with only completed tasks are hidden unless history is shown", async () => {
+  const a = app();
+  const loading = a.reload(); await tick();
+  a.reply(0, {
+    tasks: [
+      { id: "done-only", title: "Done early", status: "completed", revision: 1, scheduled_date: "2099-01-01", position: "a" },
+      { id: "open-future", title: "Upcoming", status: "open", revision: 1, scheduled_date: "2099-01-02", position: "a" },
+      { id: "done-with-open", title: "Also done", status: "completed", revision: 1, scheduled_date: "2099-01-02", position: "b" },
+    ],
+    snapshot_cursor: 1, timezone: "Europe/London", next_cursor: null,
+  });
+  await loading;
+
+  const sectionKeys = () => a.get("board").children[0].children.map(section => section.dataset.key);
+  assert.equal(sectionKeys().includes("2099-01-01"), false);
+  assert.equal(sectionKeys().includes("2099-01-02"), true);
+
+  await a.get("menu-dialog").emit("click", { target: { closest: () => ({ dataset: { act: "history" } }) } });
+  assert.equal(sectionKeys().includes("2099-01-01"), true);
+});

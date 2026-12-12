@@ -129,7 +129,7 @@
     const keys = new Set(Array.from({ length: VISIBLE_DAYS }, (_, i) => todayStr(addDays(today, i))));
     // Keep distant scheduled tasks reachable without filling every intervening day.
     for (const key of Object.keys(data)) {
-      if (parseDay(key) && data[key].some(t => key >= todayKey || !t.completed || state.showHistory)) keys.add(key);
+      if (parseDay(key) && data[key].some(t => !t.completed || state.showHistory)) keys.add(key);
     }
     for (const key of [...keys].sort()) {
       const d = parseDay(key);
